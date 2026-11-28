@@ -3,36 +3,22 @@
   "id": "rift_bot",
   "version": "${version}",
   "name": "Rift Bot",
-  "description": "This is an example description! Tell everyone what your mod is about!",
+  "description": "Small HTTP API for the Rift Discord bot: whitelist requests and server status.",
   "authors": [
-    "Me!"
+    "voxelrift"
   ],
-  "contact": {
-    "homepage": "https://fabricmc.net/",
-    "sources": "https://github.com/FabricMC/fabric-example-mod"
-  },
-  "license": "CC0-1.0",
-  "icon": "assets/rift_bot/icon.png",
+  "license": "GPL-3.0",
   "environment": "*",
   "entrypoints": {
     "main": [
-      "org.voxelrift.bot.fabric.ExampleModFabric"
-    ],
-    "client": [
-      "org.voxelrift.bot.fabric.client.ExampleModFabricClient"
+      "org.voxelrift.bot.fabric.RiftBotFabric"
     ]
   },
-  "mixins": [
-    "rift_bot.mixins.json"
-  ],
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "~1.21.1",
     "java": ">=21",
     "architectury": ">=13.0.11",
     "fabric-api": "*"
-  },
-  "suggests": {
-    "another-mod": "*"
   }
 }
