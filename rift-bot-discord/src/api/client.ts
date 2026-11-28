@@ -22,10 +22,6 @@ export interface WhitelistResult {
   whitelistEnabled: boolean;
 }
 
-/**
- * `code` is the mod's error code (unauthorized, unknown_player, already_whitelisted, ...)
- * or one of the client-side ones: blocked_host, invalid_url, timeout, unreachable, bad_response.
- */
 export class RiftApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -42,10 +38,6 @@ export class RiftApiError extends Error {
 const TIMEOUT_MS = 8_000;
 const MAX_RESPONSE_BYTES = 64 * 1024;
 
-/**
- * Accepts what people paste ("1.2.3.4:8765", "https://mc.example.com/", ".../api/v1")
- * and returns a clean base URL without a trailing slash or API prefix.
- */
 export function normalizeBaseUrl(input: string): string {
   let raw = input.trim();
   if (!/^[a-z]+:\/\//i.test(raw)) raw = `http://${raw}`;
@@ -67,6 +59,8 @@ export function normalizeBaseUrl(input: string): string {
 
 export class RiftApi {
   readonly allowPrivateHosts: boolean;
+  private readonly httpAgent = new http.Agent({ keepAlive: true });
+  private readonly httpsAgent = new https.Agent({ keepAlive: true });
 
   constructor(options: { allowPrivateHosts: boolean }) {
     this.allowPrivateHosts = options.allowPrivateHosts;
@@ -91,13 +85,15 @@ export class RiftApi {
     }
 
     const payload = body === undefined ? undefined : Buffer.from(JSON.stringify(body));
-    const transport = url.protocol === "https:" ? https : http;
+    const isHttps = url.protocol === "https:";
+    const transport = isHttps ? https : http;
 
     return new Promise<T>((resolve, reject) => {
       const req = transport.request(
         url,
         {
           method,
+          agent: isHttps ? this.httpsAgent : this.httpAgent,
           timeout: TIMEOUT_MS,
           lookup: this.allowPrivateHosts ? undefined : safeLookup,
           headers: {
